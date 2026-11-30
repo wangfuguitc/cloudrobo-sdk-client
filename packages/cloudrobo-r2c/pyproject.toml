@@ -28,6 +28,11 @@ dependencies = [
     "click>=8.0",
     "hw-cloudrobo-core>=0.1.0",
     "pydantic>=2.0",
+    "msgpack>=1.0,<2.0",
+    # Camera streaming (LiveKit WebRTC push) is imported lazily; keep it in
+    # the main dependency set to match upstream r2c_sdk 0.2.8.  livekit
+    # itself requires Python >= 3.9, so do not block 3.8 installs.
+    "livekit==1.1.20; python_version >= '3.9'",
 ]
 
 [project.optional-dependencies]
@@ -46,6 +51,13 @@ cloud-adapter = [
     "protobuf==7.35.0",
     "numpy==1.26.2; python_version < '3.12'",
     "numpy>=2.0,<2.5; python_version >= '3.12'",
+    # Inference policy clients: WebSocket (websockets) and HTTP (requests).
+    "websockets>=12.0",
+    "requests>=2.28",
+]
+camera = [
+    "hw-cloudrobo-r2c[client]",
+    "pyrealsense2>=2.56",
 ]
 ur5e = [
     "scipy>=1.13,<2.0",
@@ -58,7 +70,7 @@ flexiv = [
 ]
 jaka = ["scipy>=1.13,<2.0"]
 a1z = ["python-can>=4.0", "pin"]
-all = ["hw-cloudrobo-r2c[client,cloud-adapter,ur5e,flexiv,jaka,a1z]"]
+all = ["hw-cloudrobo-r2c[client,cloud-adapter,camera,ur5e,flexiv,jaka,a1z]"]
 
 [dependency-groups]
 dev = [
@@ -87,6 +99,12 @@ q25 = "cloudrobo_r2c.robots.q25.q25_hardware_adapter:create_q25_adapter"
 q25_ros2 = "cloudrobo_r2c.robots.q25_hardware_adapter:create_q25_ros2_adapter"
 tsd = "cloudrobo_r2c.robots.tsd.tsd_hardware_adapter:create_tsd_adapter"
 a1z = "cloudrobo_r2c.robots.a1z_hardware_adapter:create_a1z_adapter"
+s05 = "cloudrobo_r2c.robots.s05_hardware_adapter:create_s05_adapter"
+xifeng = "cloudrobo_r2c.robots.xifeng.xifeng_adapter:create_xifeng_adapter"
+
+[project.entry-points."r2c_sdk.protos"]
+# Third-party protos may be registered by name; SDK-bundled protos use
+# module:ClassName paths and are not registered here.
 
 [project.entry-points."r2c_sdk.transformers"]
 
@@ -96,7 +114,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 # Ship the config directory (and all subdirectories) inside the installed
 # package so users get the example configs after pip install.
-cloudrobo_r2c = ["config/**/*"]
+cloudrobo_r2c = ["config/**/*", "common/protos/*.proto"]
 
 [tool.setuptools.cmdclass]
 compile_protobuf = "cloudrobo_r2c._build_commands.CompileProtobufCommand"

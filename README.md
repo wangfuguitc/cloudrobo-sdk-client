@@ -1,5 +1,7 @@
 # CloudRobo Client
 
+The full bundle requires Python >=3.10; individual legacy packages retain their own requirements.
+
 CloudRobo command-line tool and Python SDK for Huawei Cloud's Embodied Intelligence Platform (CloudRobo) - resource management and task orchestration.
 
 [中文文档](README_CN.md)
@@ -15,6 +17,7 @@ CloudRobo command-line tool and Python SDK for Huawei Cloud's Embodied Intellige
 - **Workspace Management**: Manage resource-isolated workspaces
 - **Resource Management**: Query resource quotas and resource pools
 - **Data Plane SDK**: Robot-side Zenoh data plane client (optional)
+- **Data Ingestion**: Upload local data to OBS with optional Zenoh progress reporting
 
 ## Installation
 
@@ -38,7 +41,7 @@ cd cloudrobo-client
 pip install -r requirements-dev-editable.txt
 ```
 
-This installs all sub-packages in editable mode. Code changes take effect immediately.
+This installs all sub-packages and the repository-only ingestion mock tool in editable mode. Code changes take effect immediately.
 
 ## Quick Start
 
@@ -95,6 +98,7 @@ Each functional module's documentation is maintained by its respective package:
 | cloudrobo-workspace | Workspace Management | [docs/](packages/cloudrobo-workspace/docs/index.md) |
 | cloudrobo-resource | Resource Management | [docs/](packages/cloudrobo-resource/docs/index.md) |
 | cloudrobo-r2c | Data Plane SDK (Zenoh, heavy optional dependencies) | [docs/](packages/cloudrobo-r2c/docs/index.md) |
+| cloudrobo-ingestion | Cross-platform local data uploads and progress reporting | [docs/](packages/cloudrobo-ingestion/docs/index.md) |
 
 ## Project Structure
 
@@ -112,7 +116,9 @@ cloudrobo-client/
 │   ├── cloudrobo-dispatch/      # Task dispatch
 │   ├── cloudrobo-workspace/     # Workspace management
 │   ├── cloudrobo-resource/      # Resource management
-│   └── cloudrobo-r2c/           # Data Plane SDK
+│   ├── cloudrobo-r2c/           # Data Plane SDK
+│   └── cloudrobo-ingestion/     # Local data ingestion and progress reporting
+├── tools/ingestion-mock/         # Developer-only foreground tests (not published)
 ├── docs/                        # Project-level documentation
 └── pyproject.toml               # Aggregate installation configuration
 ```
@@ -121,7 +127,7 @@ cloudrobo-client/
 
 ```bash
 # Run all tests
-python -m pytest tests/ packages/ -v
+python -m pytest tests/ packages/ tools/ingestion-mock/tests/ -v
 
 # Run tests for a single package
 python -m pytest packages/cloudrobo-asset/tests/ -v
